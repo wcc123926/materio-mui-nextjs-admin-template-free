@@ -1,9 +1,7 @@
 'use client'
 
-// React Imports
-import { useState, useEffect, useCallback } from 'react'
-
 // MUI Imports
+import { useState, useEffect, useCallback, useMemo } from 'react'
 import Typography from '@mui/material/Typography'
 import Card from '@mui/material/Card'
 import CardContent from '@mui/material/CardContent'
@@ -19,57 +17,56 @@ import Snackbar from '@mui/material/Snackbar'
 import IconButton from '@mui/material/IconButton'
 import Tooltip from '@mui/material/Tooltip'
 import Divider from '@mui/material/Divider'
+import Drawer from '@mui/material/Drawer'
 import TextField from '@mui/material/TextField'
 import InputAdornment from '@mui/material/InputAdornment'
 import FormControl from '@mui/material/FormControl'
 import InputLabel from '@mui/material/InputLabel'
 import Select from '@mui/material/Select'
 import MenuItem from '@mui/material/MenuItem'
-import Dialog from '@mui/material/Dialog'
-import DialogTitle from '@mui/material/DialogTitle'
-import DialogContent from '@mui/material/DialogContent'
-import DialogActions from '@mui/material/DialogActions'
-import DialogContentText from '@mui/material/DialogContentText'
-import Drawer from '@mui/material/Drawer'
+import Grid from '@mui/material/Grid'
+import Avatar from '@mui/material/Avatar'
 import List from '@mui/material/List'
 import ListItem from '@mui/material/ListItem'
 import ListItemText from '@mui/material/ListItemText'
 import ListItemIcon from '@mui/material/ListItemIcon'
-import Avatar from '@mui/material/Avatar'
 import Badge from '@mui/material/Badge'
-import Tab from '@mui/material/Tab'
-import Tabs from '@mui/material/Tabs'
+import Dialog from '@mui/material/Dialog'
+import DialogActions from '@mui/material/DialogActions'
+import DialogContent from '@mui/material/DialogContent'
+import DialogContentText from '@mui/material/DialogContentText'
+import DialogTitle from '@mui/material/DialogTitle'
+import Fade from '@mui/material/Fade'
 
 // Third-party Imports
 import classnames from 'classnames'
 
 // Components Imports
 import CustomAvatar from '@core/components/mui/Avatar'
-import OptionMenu from '@core/components/option-menu'
 
 // Styles Imports
 import tableStyles from '@core/styles/table.module.css'
 
-// Mock Data
-const rowsData = [
+// Mock Data - 扩展为更完整的业务数据
+const initialRowsData = [
   {
     id: 1,
     avatarSrc: '/images/avatars/1.png',
     name: 'Jordan Stevenson',
     username: '@amiccoo',
     email: 'Jacinthe_Blick@hotmail.com',
+    phone: '+1 (555) 123-4567',
     iconClass: 'text-primary',
     roleIcon: 'ri-vip-crown-line',
     role: 'Admin',
     status: 'pending',
-    lastActive: '2024-01-15 14:30',
-    joinDate: '2023-06-15',
-    phone: '+1 (555) 123-4567',
-    location: 'New York, USA',
-    totalOrders: 127,
-    totalSpent: '$45,890',
-    tags: ['VIP', 'Early Access'],
-    notes: 'High-value customer, needs special attention'
+    department: '技术部',
+    joinDate: '2023-01-15',
+    lastActive: '2024-04-18 14:30',
+    description: '负责系统整体架构设计和技术选型，具有10年以上开发经验。',
+    tags: ['高级', '核心成员', '技术专家'],
+    processed: false,
+    archived: false
   },
   {
     id: 2,
@@ -77,18 +74,18 @@ const rowsData = [
     name: 'Richard Payne',
     username: '@brossiter15',
     email: 'Jaylon_Bartell3@gmail.com',
+    phone: '+1 (555) 234-5678',
     iconClass: 'text-warning',
     roleIcon: 'ri-edit-box-line',
     role: 'Editor',
     status: 'active',
-    lastActive: '2024-01-15 15:45',
-    joinDate: '2023-08-20',
-    phone: '+1 (555) 234-5678',
-    location: 'Los Angeles, USA',
-    totalOrders: 89,
-    totalSpent: '$32,450',
-    tags: ['Content Creator'],
-    notes: ''
+    department: '内容部',
+    joinDate: '2023-03-20',
+    lastActive: '2024-04-19 09:15',
+    description: '负责内容审核和编辑工作，对内容质量把控严格。',
+    tags: ['内容审核', '编辑'],
+    processed: true,
+    archived: false
   },
   {
     id: 3,
@@ -96,18 +93,18 @@ const rowsData = [
     name: 'Jennifer Summers',
     username: '@jsbemblinf',
     email: 'Tristin_Johnson@gmail.com',
+    phone: '+1 (555) 345-6789',
     iconClass: 'text-error',
     roleIcon: 'ri-computer-line',
     role: 'Author',
     status: 'active',
-    lastActive: '2024-01-14 09:20',
+    department: '创作部',
     joinDate: '2023-05-10',
-    phone: '+1 (555) 345-6789',
-    location: 'Chicago, USA',
-    totalOrders: 56,
-    totalSpent: '$18,760',
-    tags: [],
-    notes: ''
+    lastActive: '2024-04-18 16:45',
+    description: '资深内容创作者，擅长撰写技术文章和教程。',
+    tags: ['创作者', '技术写作'],
+    processed: false,
+    archived: false
   },
   {
     id: 4,
@@ -115,18 +112,18 @@ const rowsData = [
     name: 'Mr. Justin Richardson',
     username: '@justin45',
     email: 'Toney21@yahoo.com',
+    phone: '+1 (555) 456-7890',
     iconClass: 'text-warning',
     roleIcon: 'ri-edit-box-line',
     role: 'Editor',
     status: 'pending',
-    lastActive: '2024-01-13 18:15',
-    joinDate: '2023-09-05',
-    phone: '+1 (555) 456-7890',
-    location: 'Houston, USA',
-    totalOrders: 34,
-    totalSpent: '$12,340',
-    tags: ['New User'],
-    notes: 'Pending account verification'
+    department: '内容部',
+    joinDate: '2023-07-22',
+    lastActive: '2024-04-17 11:20',
+    description: '新加入的编辑人员，正在熟悉工作流程。',
+    tags: ['新人', '培训中'],
+    processed: false,
+    archived: false
   },
   {
     id: 5,
@@ -134,18 +131,18 @@ const rowsData = [
     name: 'Nicholas Tanner',
     username: '@tannernic',
     email: 'Hunter_Kuhic68@hotmail.com',
+    phone: '+1 (555) 567-8901',
     iconClass: 'text-info',
     roleIcon: 'ri-pie-chart-2-line',
     role: 'Maintainer',
     status: 'active',
-    lastActive: '2024-01-15 11:30',
-    joinDate: '2023-04-18',
-    phone: '+1 (555) 567-8901',
-    location: 'Phoenix, USA',
-    totalOrders: 156,
-    totalSpent: '$67,890',
-    tags: ['VIP', 'Top Contributor'],
-    notes: 'Very active community member'
+    department: '运维部',
+    joinDate: '2022-11-05',
+    lastActive: '2024-04-19 08:30',
+    description: '负责系统维护和监控，确保服务稳定运行。',
+    tags: ['运维', '监控', 'DevOps'],
+    processed: true,
+    archived: false
   },
   {
     id: 6,
@@ -153,18 +150,18 @@ const rowsData = [
     name: 'Crystal Mays',
     username: '@crystal99',
     email: 'Norene_Bins@yahoo.com',
+    phone: '+1 (555) 678-9012',
     iconClass: 'text-warning',
     roleIcon: 'ri-edit-box-line',
     role: 'Editor',
     status: 'pending',
-    lastActive: '2024-01-12 14:45',
-    joinDate: '2023-10-22',
-    phone: '+1 (555) 678-9012',
-    location: 'Seattle, USA',
-    totalOrders: 12,
-    totalSpent: '$5,670',
-    tags: ['New User'],
-    notes: ''
+    department: '内容部',
+    joinDate: '2024-01-08',
+    lastActive: '2024-04-16 15:00',
+    description: '待审核的编辑申请，需要管理员确认权限。',
+    tags: ['待审核'],
+    processed: false,
+    archived: false
   },
   {
     id: 7,
@@ -172,18 +169,18 @@ const rowsData = [
     name: 'Mary Garcia',
     username: '@marygarcia4',
     email: 'Emmitt.Walker14@hotmail.com',
+    phone: '+1 (555) 789-0123',
     iconClass: 'text-info',
     roleIcon: 'ri-pie-chart-2-line',
     role: 'Maintainer',
     status: 'inactive',
-    lastActive: '2023-12-20 09:15',
-    joinDate: '2023-03-12',
-    phone: '+1 (555) 789-0123',
-    location: 'Denver, USA',
-    totalOrders: 234,
-    totalSpent: '$89,120',
-    tags: ['VIP', 'Loyal'],
-    notes: 'Account temporarily disabled - needs review'
+    department: '运维部',
+    joinDate: '2023-02-14',
+    lastActive: '2024-03-10 10:00',
+    description: '已离职的运维人员，账号已停用。',
+    tags: ['已离职'],
+    processed: true,
+    archived: false
   },
   {
     id: 8,
@@ -191,18 +188,18 @@ const rowsData = [
     name: 'Megan Roberts',
     username: '@megan78',
     email: 'Patrick.Howe73@gmail.com',
+    phone: '+1 (555) 890-1234',
     iconClass: 'text-success',
     roleIcon: 'ri-user-3-line',
     role: 'Subscriber',
     status: 'active',
-    lastActive: '2024-01-15 16:20',
-    joinDate: '2023-11-30',
-    phone: '+1 (555) 890-1234',
-    location: 'Miami, USA',
-    totalOrders: 8,
-    totalSpent: '$3,450',
-    tags: [],
-    notes: ''
+    department: '用户组',
+    joinDate: '2024-02-28',
+    lastActive: '2024-04-19 07:45',
+    description: '普通订阅用户，拥有基础访问权限。',
+    tags: ['普通用户'],
+    processed: false,
+    archived: false
   }
 ]
 
@@ -211,22 +208,28 @@ const STATUS = {
   LOADING: 'loading',
   SUCCESS: 'success',
   EMPTY: 'empty',
-  ERROR: 'error'
+  ERROR: 'error',
+  FILTER_EMPTY: 'filter_empty'
 }
 
-// User Status Options
-const USER_STATUS = {
-  active: { label: 'Active', color: 'success', icon: 'ri-checkbox-circle-line' },
-  pending: { label: 'Pending', color: 'warning', icon: 'ri-time-line' },
-  inactive: { label: 'Inactive', color: 'secondary', icon: 'ri-pause-circle-line' },
-  archived: { label: 'Archived', color: 'default', icon: 'ri-archive-line' }
+// 状态配置
+const STATUS_CONFIG = {
+  pending: { label: '待处理', color: 'warning', icon: 'ri-time-line' },
+  active: { label: '活跃', color: 'success', icon: 'ri-checkbox-circle-line' },
+  inactive: { label: '已停用', color: 'secondary', icon: 'ri-close-circle-line' }
 }
 
-// Role Options
-const ROLES = ['All Roles', 'Admin', 'Editor', 'Author', 'Maintainer', 'Subscriber']
+// 角色配置
+const ROLE_CONFIG = {
+  Admin: { label: '管理员', icon: 'ri-vip-crown-line', color: 'text-primary' },
+  Editor: { label: '编辑', icon: 'ri-edit-box-line', color: 'text-warning' },
+  Author: { label: '作者', icon: 'ri-computer-line', color: 'text-error' },
+  Maintainer: { label: '维护者', icon: 'ri-pie-chart-2-line', color: 'text-info' },
+  Subscriber: { label: '订阅者', icon: 'ri-user-3-line', color: 'text-success' }
+}
 
-// Filter Options
-const STATUS_FILTERS = ['All Status', 'active', 'pending', 'inactive', 'archived']
+// 部门列表
+const DEPARTMENTS = ['全部部门', '技术部', '内容部', '创作部', '运维部', '用户组']
 
 // Loading Skeleton Component
 const TableSkeleton = () => {
@@ -239,8 +242,8 @@ const TableSkeleton = () => {
             <th><Skeleton variant='text' width={100} /></th>
             <th><Skeleton variant='text' width={60} /></th>
             <th><Skeleton variant='text' width={60} /></th>
-            <th><Skeleton variant='text' width={80} /></th>
             <th><Skeleton variant='text' width={60} /></th>
+            <th><Skeleton variant='text' width={80} /></th>
           </tr>
         </thead>
         <tbody>
@@ -267,11 +270,15 @@ const TableSkeleton = () => {
               <td className='!pb-1'>
                 <Skeleton variant='rounded' width={70} height={24} />
               </td>
-              <td className='!plb-1'>
-                <Skeleton variant='text' width={100} />
+              <td className='!pb-1'>
+                <Skeleton variant='text' width={60} />
               </td>
               <td className='!pb-1'>
-                <Skeleton variant='text' width={80} />
+                <div className='flex gap-1'>
+                  <Skeleton variant='circular' width={32} height={32} />
+                  <Skeleton variant='circular' width={32} height={32} />
+                  <Skeleton variant='circular' width={32} height={32} />
+                </div>
               </td>
             </tr>
           ))}
@@ -281,41 +288,191 @@ const TableSkeleton = () => {
   )
 }
 
-// Empty State Component
-const EmptyState = ({ searchTerm, filters, onClearFilters, onRefresh }) => {
-  const hasActiveFilters = searchTerm || filters.role !== 'All Roles' || filters.status !== 'All Status'
+// 筛选搜索栏组件
+const FilterBar = ({
+  searchText,
+  onSearchChange,
+  statusFilter,
+  onStatusFilterChange,
+  roleFilter,
+  onRoleFilterChange,
+  departmentFilter,
+  onDepartmentFilterChange,
+  onClearFilters,
+  hasActiveFilters,
+  filterCount
+}) => {
+  return (
+    <CardContent className='bg-actionHover'>
+      <Grid container spacing={3} alignItems='center'>
+        <Grid item xs={12} sm={6} md={3}>
+          <TextField
+            fullWidth
+            size='small'
+            placeholder='搜索姓名、邮箱、用户名...'
+            value={searchText}
+            onChange={(e) => onSearchChange(e.target.value)}
+            InputProps={{
+              startAdornment: (
+                <InputAdornment position='start'>
+                  <i className='ri-search-line text-textSecondary' />
+                </InputAdornment>
+              ),
+              endAdornment: searchText ? (
+                <InputAdornment position='end'>
+                  <IconButton size='small' onClick={() => onSearchChange('')}>
+                    <i className='ri-close-line text-xs' />
+                  </IconButton>
+                </InputAdornment>
+              ) : null
+            }}
+          />
+        </Grid>
+        
+        <Grid item xs={6} sm={3} md={2}>
+          <FormControl fullWidth size='small'>
+            <InputLabel>状态</InputLabel>
+            <Select
+              value={statusFilter}
+              label='状态'
+              onChange={(e) => onStatusFilterChange(e.target.value)}
+            >
+              <MenuItem value='all'>全部状态</MenuItem>
+              <MenuItem value='pending'>待处理</MenuItem>
+              <MenuItem value='active'>活跃</MenuItem>
+              <MenuItem value='inactive'>已停用</MenuItem>
+            </Select>
+          </FormControl>
+        </Grid>
+        
+        <Grid item xs={6} sm={3} md={2}>
+          <FormControl fullWidth size='small'>
+            <InputLabel>角色</InputLabel>
+            <Select
+              value={roleFilter}
+              label='角色'
+              onChange={(e) => onRoleFilterChange(e.target.value)}
+            >
+              <MenuItem value='all'>全部角色</MenuItem>
+              {Object.entries(ROLE_CONFIG).map(([key, config]) => (
+                <MenuItem key={key} value={key}>{config.label}</MenuItem>
+              ))}
+            </Select>
+          </FormControl>
+        </Grid>
+        
+        <Grid item xs={6} sm={3} md={2}>
+          <FormControl fullWidth size='small'>
+            <InputLabel>部门</InputLabel>
+            <Select
+              value={departmentFilter}
+              label='部门'
+              onChange={(e) => onDepartmentFilterChange(e.target.value)}
+            >
+              {DEPARTMENTS.map((dept) => (
+                <MenuItem key={dept} value={dept === '全部部门' ? 'all' : dept}>
+                  {dept}
+                </MenuItem>
+              ))}
+            </Select>
+          </FormControl>
+        </Grid>
+        
+        <Grid item xs={6} sm={12} md={3} className='flex items-center gap-2'>
+          {hasActiveFilters && (
+            <Badge badgeContent={filterCount} color='primary'>
+              <Button
+                variant='outlined'
+                size='small'
+                color='secondary'
+                onClick={onClearFilters}
+                startIcon={<i className='ri-filter-off-line' />}
+              >
+                清除筛选
+              </Button>
+            </Badge>
+          )}
+          <Button
+            variant='contained'
+            size='small'
+            startIcon={<i className='ri-refresh-line' />}
+            onClick={() => window.location.reload()}
+          >
+            刷新
+          </Button>
+        </Grid>
+      </Grid>
+    </CardContent>
+  )
+}
 
+// 空数据状态组件
+const EmptyState = ({ onRefresh, message, title, showAddButton = false }) => {
   return (
     <CardContent className='flex flex-col items-center justify-center py-16'>
       <Box className='mb-6'>
-        <i className={hasActiveFilters ? 'ri-search-line text-6xl text-textSecondary' : 'ri-inbox-line text-6xl text-textSecondary'} />
+        <i className='ri-inbox-line text-6xl text-textSecondary' />
       </Box>
       <Typography variant='h6' className='mb-2 font-medium text-textPrimary'>
-        {hasActiveFilters ? '未找到匹配结果' : '暂无数据'}
+        {title || '暂无数据'}
       </Typography>
       <Typography variant='body2' className='mb-6 text-center text-textSecondary max-w-md'>
-        {hasActiveFilters
-          ? `没有找到与筛选条件匹配的用户。请尝试调整搜索关键词或筛选条件。`
-          : '当前没有任何用户数据。您可以添加新用户或刷新页面重新加载数据。'
-        }
+        {message || '当前没有任何用户数据。您可以添加新用户或刷新页面重新加载数据。'}
       </Typography>
       <Box className='flex gap-3'>
-        {hasActiveFilters && (
-          <Button variant='contained' color='primary' onClick={onClearFilters}>
-            <i className='ri-filter-off-line mr-2' />
-            清除筛选
-          </Button>
-        )}
-        <Button variant={hasActiveFilters ? 'outlined' : 'contained'} color={hasActiveFilters ? 'secondary' : 'primary'} onClick={onRefresh}>
+        <Button variant='contained' color='primary' onClick={onRefresh}>
           <i className='ri-refresh-line mr-2' />
           刷新数据
         </Button>
+        {showAddButton && (
+          <Button variant='outlined' color='secondary'>
+            <i className='ri-add-line mr-2' />
+            添加用户
+          </Button>
+        )}
       </Box>
     </CardContent>
   )
 }
 
-// Error State Component
+// 筛选后无结果状态组件
+const FilterEmptyState = ({ onClearFilters, filters }) => {
+  return (
+    <CardContent className='flex flex-col items-center justify-center py-16'>
+      <Box className='mb-6'>
+        <i className='ri-search-line text-6xl text-textSecondary' />
+      </Box>
+      <Typography variant='h6' className='mb-2 font-medium text-textPrimary'>
+        未找到匹配结果
+      </Typography>
+      <Typography variant='body2' className='mb-4 text-center text-textSecondary max-w-md'>
+        当前筛选条件下没有找到匹配的数据。请尝试调整筛选条件。
+      </Typography>
+      {filters && (
+        <Box className='mb-6 flex flex-wrap gap-2 justify-center max-w-md'>
+          <Typography variant='caption' className='text-textSecondary w-full text-center mb-2'>
+            当前筛选条件：
+          </Typography>
+          {filters.map((filter, index) => (
+            <Chip
+              key={index}
+              label={filter}
+              size='small'
+              variant='outlined'
+              color='primary'
+            />
+          ))}
+        </Box>
+      )}
+      <Button variant='contained' color='primary' onClick={onClearFilters}>
+        <i className='ri-filter-off-line mr-2' />
+        清除所有筛选
+      </Button>
+    </CardContent>
+  )
+}
+
+// 错误状态组件
 const ErrorState = ({ error, onRetry }) => {
   const getErrorMessage = (err) => {
     const errorMessages = {
@@ -339,13 +496,6 @@ const ErrorState = ({ error, onRetry }) => {
     return icons[err] || icons.default
   }
 
-  const getErrorAction = (err) => {
-    if (err === 'network') return '提示：请检查您的 Wi-Fi 或移动数据连接'
-    if (err === 'timeout') return '提示：您的网络可能较慢，请稍后重试'
-    if (err === 'unauthorized') return '提示：您的登录状态可能已过期'
-    return ''
-  }
-
   return (
     <CardContent className='flex flex-col items-center justify-center py-16'>
       <Box className='mb-6'>
@@ -356,18 +506,25 @@ const ErrorState = ({ error, onRetry }) => {
       </Typography>
       <Alert severity='error' className='mb-6 max-w-md w-full'>
         <Typography variant='body2'>{getErrorMessage(error)}</Typography>
-        {getErrorAction(error) && (
+        {error === 'network' && (
           <Typography variant='caption' className='block mt-1'>
-            {getErrorAction(error)}
+            提示：请检查您的 Wi-Fi 或移动数据连接
+          </Typography>
+        )}
+        {error === 'timeout' && (
+          <Typography variant='caption' className='block mt-1'>
+            提示：您的网络可能较慢，请稍后重试
           </Typography>
         )}
       </Alert>
       <Box className='flex gap-3'>
-        <Button variant='contained' color='primary' onClick={onRetry} startIcon={<i className='ri-refresh-line' />}>
+        <Button variant='contained' color='primary' onClick={onRetry}>
+          <i className='ri-refresh-line mr-2' />
           重新加载
         </Button>
         {error === 'unauthorized' && (
-          <Button variant='outlined' color='secondary' startIcon={<i className='ri-login-box-line' />}>
+          <Button variant='outlined' color='secondary'>
+            <i className='ri-login-box-line mr-2' />
             重新登录
           </Button>
         )}
@@ -376,517 +533,462 @@ const ErrorState = ({ error, onRetry }) => {
   )
 }
 
-// User Detail Drawer Component
-const UserDetailDrawer = ({ user, open, onClose, onStatusChange, onArchive }) => {
-  const [activeTab, setActiveTab] = useState(0)
+// 详情抽屉组件
+const DetailDrawer = ({
+  open,
+  onClose,
+  data,
+  onStatusChange,
+  onMarkProcessed,
+  onArchive,
+  onDelete
+}) => {
+  if (!data) return null
 
-  if (!user) return null
-
-  const statusInfo = USER_STATUS[user.status] || USER_STATUS.active
+  const statusConfig = STATUS_CONFIG[data.status]
+  const roleConfig = ROLE_CONFIG[data.role]
 
   return (
     <Drawer
       anchor='right'
       open={open}
       onClose={onClose}
-      PaperProps={{ sx: { width: { xs: '100%', sm: 480 } } }}
+      PaperProps={{
+        sx: { width: { xs: '100%', sm: 450, md: 500 } }
+      }}
     >
-      <Box className='p-6'>
-        <Box className='flex items-center justify-between mb-6'>
-          <Typography variant='h6' className='font-medium'>用户详情</Typography>
-          <IconButton onClick={onClose} size='small'>
-            <i className='ri-close-line text-xl' />
-          </IconButton>
-        </Box>
-
-        <Box className='flex items-center gap-4 mb-6 p-4 bg-actionHover rounded-lg'>
-          <Badge
-            overlap='circular'
-            anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
-            badgeContent={
-              <Box
-                className='w-3 h-3 rounded-full border-2 border-background-paper'
-                sx={{ backgroundColor: user.status === 'active' ? 'var(--mui-palette-success-main)' : 'var(--mui-palette-text-disabled)' }}
-              />
-            }
-          >
-            <Avatar src={user.avatarSrc} sx={{ width: 64, height: 64 }} />
-          </Badge>
-          <Box>
-            <Typography variant='h5' className='font-medium'>{user.name}</Typography>
-            <Typography variant='body2' color='text.secondary'>{user.username}</Typography>
-            <Chip
-              label={statusInfo.label}
-              color={statusInfo.color === 'default' ? 'default' : statusInfo.color}
-              variant='outlined'
-              size='small'
-              className='mt-2'
-              icon={<i className={statusInfo.icon} />}
-            />
+      <CardHeader
+        title={
+          <Box className='flex items-center gap-3'>
+            <CustomAvatar src={data.avatarSrc} size={48} />
+            <div>
+              <Typography variant='h6' className='font-medium'>
+                {data.name}
+              </Typography>
+              <Typography variant='body2' color='text.secondary'>
+                {data.username}
+              </Typography>
+            </div>
           </Box>
-        </Box>
-
-        <Tabs value={activeTab} onChange={(e, v) => setActiveTab(v)} className='mb-4'>
-          <Tab label='基本信息' />
-          <Tab label='活动记录' />
-          <Tab label='操作日志' />
-        </Tabs>
-
-        <Box className='overflow-y-auto' style={{ maxHeight: 'calc(100vh - 400px)' }}>
-          {activeTab === 0 && (
-            <List disablePadding>
-              <ListItem className='flex-col items-start gap-1'>
-                <Typography variant='caption' color='text.secondary'>邮箱地址</Typography>
-                <ListItemText primary={user.email} />
-              </ListItem>
-              <Divider />
-              <ListItem className='flex-col items-start gap-1'>
-                <Typography variant='caption' color='text.secondary'>联系电话</Typography>
-                <ListItemText primary={user.phone || '未设置'} />
-              </ListItem>
-              <Divider />
-              <ListItem className='flex-col items-start gap-1'>
-                <Typography variant='caption' color='text.secondary'>所在地</Typography>
-                <ListItemText
-                  primary={
-                    <Box className='flex items-center gap-2'>
-                      <i className='ri-map-pin-line text-textSecondary' />
-                      {user.location}
-                    </Box>
-                  }
-                />
-              </ListItem>
-              <Divider />
-              <ListItem className='flex-col items-start gap-1'>
-                <Typography variant='caption' color='text.secondary'>角色</Typography>
-                <ListItemText
-                  primary={
-                    <Box className='flex items-center gap-2'>
-                      <i className={classnames(user.roleIcon, user.iconClass)} />
-                      {user.role}
-                    </Box>
-                  }
-                />
-              </ListItem>
-              <Divider />
-              <ListItem className='flex-col items-start gap-1'>
-                <Typography variant='caption' color='text.secondary'>加入日期</Typography>
-                <ListItemText primary={user.joinDate} />
-              </ListItem>
-              <Divider />
-              <ListItem className='flex-col items-start gap-1'>
-                <Typography variant='caption' color='text.secondary'>最后活跃</Typography>
-                <ListItemText primary={user.lastActive} />
-              </ListItem>
-              <Divider />
-              <ListItem className='flex-col items-start gap-1'>
-                <Typography variant='caption' color='text.secondary'>订单统计</Typography>
-                <ListItemText
-                  primary={
-                    <Box className='flex gap-4'>
-                      <Typography>订单数: <b>{user.totalOrders}</b></Typography>
-                      <Typography>消费额: <b>{user.totalSpent}</b></Typography>
-                    </Box>
-                  }
-                />
-              </ListItem>
-              {user.tags && user.tags.length > 0 && (
-                <>
-                  <Divider />
-                  <ListItem className='flex-col items-start gap-2'>
-                    <Typography variant='caption' color='text.secondary'>标签</Typography>
-                    <Box className='flex flex-wrap gap-1'>
-                      {user.tags.map((tag, idx) => (
-                        <Chip key={idx} label={tag} size='small' variant='outlined' />
-                      ))}
-                    </Box>
-                  </ListItem>
-                </>
-              )}
-              {user.notes && (
-                <>
-                  <Divider />
-                  <ListItem className='flex-col items-start gap-1'>
-                    <Typography variant='caption' color='text.secondary'>备注</Typography>
-                    <Alert severity='info' className='w-full mt-1'>
-                      <Typography variant='body2'>{user.notes}</Typography>
-                    </Alert>
-                  </ListItem>
-                </>
-              )}
-            </List>
-          )}
-
-          {activeTab === 1 && (
-            <Box className='text-center py-8'>
-              <i className='ri-history-line text-5xl text-textSecondary mb-4' />
-              <Typography variant='body1' color='text.secondary'>暂无活动记录</Typography>
-            </Box>
-          )}
-
-          {activeTab === 2 && (
-            <Box className='text-center py-8'>
-              <i className='ri-file-list-3-line text-5xl text-textSecondary mb-4' />
-              <Typography variant='body1' color='text.secondary'>暂无操作日志</Typography>
+        }
+        action={
+          <IconButton onClick={onClose}>
+            <i className='ri-close-line' />
+          </IconButton>
+        }
+      />
+      
+      <Divider />
+      
+      <CardContent className='overflow-y-auto'>
+        {/* 状态和标签 */}
+        <Box className='mb-6'>
+          <Box className='flex flex-wrap gap-2 mb-3'>
+            <Chip
+              icon={<i className={statusConfig.icon} />}
+              label={statusConfig.label}
+              color={statusConfig.color}
+              variant='filled'
+              size='small'
+            />
+            <Chip
+              icon={<i className={roleConfig.icon} />}
+              label={roleConfig.label}
+              variant='outlined'
+              size='small'
+            />
+            {data.processed && (
+              <Chip
+                icon={<i className='ri-check-double-line' />}
+                label='已处理'
+                color='success'
+                variant='tonal'
+                size='small'
+              />
+            )}
+            {data.archived && (
+              <Chip
+                icon={<i className='ri-archive-line' />}
+                label='已归档'
+                color='secondary'
+                variant='tonal'
+                size='small'
+              />
+            )}
+          </Box>
+          {data.tags && data.tags.length > 0 && (
+            <Box className='flex flex-wrap gap-1'>
+              {data.tags.map((tag, index) => (
+                <Chip key={index} label={tag} size='small' variant='outlined' />
+              ))}
             </Box>
           )}
         </Box>
-
-        <Divider className='my-4' />
-
-        <Box className='flex flex-wrap gap-2'>
-          {user.status !== 'active' && (
-            <Button
-              variant='contained'
-              color='success'
-              size='small'
-              startIcon={<i className='ri-play-circle-line' />}
-              onClick={() => onStatusChange(user.id, 'active')}
-            >
-              激活
-            </Button>
+        
+        {/* 基本信息 */}
+        <Typography variant='subtitle2' className='mb-3 font-medium text-textPrimary'>
+          <i className='ri-information-line mr-2' />
+          基本信息
+        </Typography>
+        <List dense disablePadding className='mb-6'>
+          <ListItem>
+            <ListItemIcon>
+              <i className='ri-mail-line text-textSecondary' />
+            </ListItemIcon>
+            <ListItemText primary='邮箱' secondary={data.email} />
+          </ListItem>
+          <ListItem>
+            <ListItemIcon>
+              <i className='ri-phone-line text-textSecondary' />
+            </ListItemIcon>
+            <ListItemText primary='电话' secondary={data.phone} />
+          </ListItem>
+          <ListItem>
+            <ListItemIcon>
+              <i className='ri-building-line text-textSecondary' />
+            </ListItemIcon>
+            <ListItemText primary='部门' secondary={data.department} />
+          </ListItem>
+          <ListItem>
+            <ListItemIcon>
+              <i className='ri-calendar-line text-textSecondary' />
+            </ListItemIcon>
+            <ListItemText primary='入职日期' secondary={data.joinDate} />
+          </ListItem>
+          <ListItem>
+            <ListItemIcon>
+              <i className='ri-time-line text-textSecondary' />
+            </ListItemIcon>
+            <ListItemText primary='最后活跃' secondary={data.lastActive} />
+          </ListItem>
+        </List>
+        
+        {/* 描述 */}
+        <Typography variant='subtitle2' className='mb-3 font-medium text-textPrimary'>
+          <i className='ri-file-text-line mr-2' />
+          描述
+        </Typography>
+        <Typography variant='body2' className='text-textSecondary mb-6 p-3 bg-actionHover rounded'>
+          {data.description}
+        </Typography>
+        
+        {/* 操作按钮 */}
+        <Typography variant='subtitle2' className='mb-3 font-medium text-textPrimary'>
+          <i className='ri-settings-3-line mr-2' />
+          快捷操作
+        </Typography>
+        <Grid container spacing={2}>
+          {/* 状态切换 */}
+          {data.status !== 'active' && (
+            <Grid item xs={6}>
+              <Button
+                fullWidth
+                variant='outlined'
+                size='small'
+                color='success'
+                startIcon={<i className='ri-checkbox-circle-line' />}
+                onClick={() => onStatusChange(data.id, 'active')}
+              >
+                设为活跃
+              </Button>
+            </Grid>
           )}
-          {user.status === 'active' && (
+          {data.status !== 'pending' && (
+            <Grid item xs={6}>
+              <Button
+                fullWidth
+                variant='outlined'
+                size='small'
+                color='warning'
+                startIcon={<i className='ri-time-line' />}
+                onClick={() => onStatusChange(data.id, 'pending')}
+              >
+                设为待处理
+              </Button>
+            </Grid>
+          )}
+          {data.status !== 'inactive' && (
+            <Grid item xs={6}>
+              <Button
+                fullWidth
+                variant='outlined'
+                size='small'
+                color='secondary'
+                startIcon={<i className='ri-close-circle-line' />}
+                onClick={() => onStatusChange(data.id, 'inactive')}
+              >
+                停用账号
+              </Button>
+            </Grid>
+          )}
+          
+          {/* 标记处理 */}
+          {!data.processed && (
+            <Grid item xs={6}>
+              <Button
+                fullWidth
+                variant='contained'
+                size='small'
+                color='primary'
+                startIcon={<i className='ri-check-double-line' />}
+                onClick={() => onMarkProcessed(data.id)}
+              >
+                标记已处理
+              </Button>
+            </Grid>
+          )}
+          
+          {/* 归档 */}
+          {!data.archived && (
+            <Grid item xs={6}>
+              <Button
+                fullWidth
+                variant='outlined'
+                size='small'
+                color='info'
+                startIcon={<i className='ri-archive-line' />}
+                onClick={() => onArchive(data.id)}
+              >
+                归档
+              </Button>
+            </Grid>
+          )}
+          
+          {/* 删除 */}
+          <Grid item xs={6}>
             <Button
+              fullWidth
               variant='outlined'
-              color='warning'
               size='small'
-              startIcon={<i className='ri-pause-circle-line' />}
-              onClick={() => onStatusChange(user.id, 'inactive')}
+              color='error'
+              startIcon={<i className='ri-delete-bin-line' />}
+              onClick={() => onDelete(data.id)}
             >
-              暂停
+              删除
             </Button>
-          )}
-          {user.status !== 'archived' && (
-            <Button
-              variant='outlined'
-              color='secondary'
-              size='small'
-              startIcon={<i className='ri-archive-line' />}
-              onClick={() => onArchive(user.id)}
-            >
-              归档
-            </Button>
-          )}
-          {user.status === 'archived' && (
-            <Button
-              variant='contained'
-              color='primary'
-              size='small'
-              startIcon={<i className='ri-inbox-unarchive-line' />}
-              onClick={() => onStatusChange(user.id, 'active')}
-            >
-              取消归档
-            </Button>
-          )}
-        </Box>
-      </Box>
+          </Grid>
+        </Grid>
+      </CardContent>
     </Drawer>
   )
 }
 
-// Confirm Dialog Component
-const ConfirmDialog = ({ open, title, message, onConfirm, onCancel, confirmText = '确认', cancelText = '取消', confirmColor = 'primary' }) => {
+// 确认对话框组件
+const ConfirmDialog = ({
+  open,
+  title,
+  message,
+  confirmText,
+  cancelText,
+  confirmColor,
+  onConfirm,
+  onCancel
+}) => {
   return (
-    <Dialog open={open} onClose={onCancel} maxWidth='xs' fullWidth>
+    <Dialog
+      open={open}
+      onClose={onCancel}
+      maxWidth='xs'
+      fullWidth
+      TransitionComponent={Fade}
+    >
       <DialogTitle>{title}</DialogTitle>
       <DialogContent>
         <DialogContentText>{message}</DialogContentText>
       </DialogContent>
-      <DialogActions>
-        <Button onClick={onCancel}>{cancelText}</Button>
-        <Button onClick={onConfirm} color={confirmColor} variant='contained'>
-          {confirmText}
+      <DialogActions className='px-6 pb-6'>
+        <Button onClick={onCancel} variant='outlined' color='secondary'>
+          {cancelText || '取消'}
+        </Button>
+        <Button onClick={onConfirm} variant='contained' color={confirmColor || 'primary'}>
+          {confirmText || '确认'}
         </Button>
       </DialogActions>
     </Dialog>
   )
 }
 
-// Success State Component
-const SuccessState = ({ data, onDelete, onStatusChange, onViewDetail, onArchive }) => {
+// 数据表格组件
+const SuccessState = ({
+  data,
+  onViewDetail,
+  onStatusChange,
+  onMarkProcessed,
+  onArchive,
+  onDelete,
+  selectedId
+}) => {
   return (
     <div className='overflow-x-auto'>
       <table className={tableStyles.table}>
         <thead>
           <tr>
-            <th>用户</th>
+            <th>用户信息</th>
             <th>邮箱</th>
             <th>角色</th>
             <th>状态</th>
-            <th>最后活跃</th>
+            <th>部门</th>
             <th>操作</th>
           </tr>
         </thead>
         <tbody>
-          {data.map((row) => {
-            const statusInfo = USER_STATUS[row.status] || USER_STATUS.active
-            return (
-              <tr key={row.id}>
-                <td className='!plb-1'>
-                  <div className='flex items-center gap-3 cursor-pointer hover:opacity-80' onClick={() => onViewDetail(row)}>
-                    <Badge
-                      overlap='circular'
-                      anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
-                      badgeContent={
-                        <Box
-                          className='w-2 h-2 rounded-full border border-background-paper'
-                          sx={{ backgroundColor: row.status === 'active' ? 'var(--mui-palette-success-main)' : 'var(--mui-palette-text-disabled)' }}
-                        />
-                      }
+          {data.map((row) => (
+            <tr
+              key={row.id}
+              className={classnames('cursor-pointer transition-colors', {
+                'bg-actionHover': selectedId === row.id
+              })}
+              onClick={() => onViewDetail(row)}
+            >
+              <td className='!plb-1'>
+                <div className='flex items-center gap-3'>
+                  <Badge
+                    variant='dot'
+                    color={row.status === 'active' ? 'success' : row.status === 'pending' ? 'warning' : 'error'}
+                    invisible={row.status === 'inactive'}
+                  >
+                    <CustomAvatar src={row.avatarSrc} size={34} />
+                  </Badge>
+                  <div className='flex flex-col'>
+                    <Typography color='text.primary' className='font-medium'>
+                      {row.name}
+                      {row.processed && (
+                        <i className='ri-check-double-line text-success ml-1 text-sm' title='已处理' />
+                      )}
+                      {row.archived && (
+                        <i className='ri-archive-line text-textSecondary ml-1 text-sm' title='已归档' />
+                      )}
+                    </Typography>
+                    <Typography variant='body2'>{row.username}</Typography>
+                  </div>
+                </div>
+              </td>
+              <td className='!plb-1'>
+                <Typography variant='body2'>{row.email}</Typography>
+              </td>
+              <td className='!plb-1'>
+                <div className='flex gap-2 items-center'>
+                  <i className={classnames(ROLE_CONFIG[row.role].icon, ROLE_CONFIG[row.role].color, 'text-[22px]')} />
+                  <Typography variant='body2'>{ROLE_CONFIG[row.role].label}</Typography>
+                </div>
+              </td>
+              <td className='!pb-1'>
+                <Chip
+                  className='capitalize'
+                  variant='tonal'
+                  color={STATUS_CONFIG[row.status].color}
+                  label={STATUS_CONFIG[row.status].label}
+                  size='small'
+                  icon={<i className={STATUS_CONFIG[row.status].icon} />}
+                />
+              </td>
+              <td className='!pb-1'>
+                <Typography variant='body2'>{row.department}</Typography>
+              </td>
+              <td className='!pb-1' onClick={(e) => e.stopPropagation()}>
+                <div className='flex gap-1'>
+                  <Tooltip title='查看详情'>
+                    <IconButton
+                      size='small'
+                      color={selectedId === row.id ? 'primary' : 'info'}
+                      onClick={() => onViewDetail(row)}
                     >
-                      <CustomAvatar src={row.avatarSrc} size={34} />
-                    </Badge>
-                    <div className='flex flex-col'>
-                      <Typography color='text.primary' className='font-medium'>
-                        {row.name}
-                      </Typography>
-                      <Typography variant='body2'>{row.username}</Typography>
-                    </div>
-                  </div>
-                </td>
-                <td className='!plb-1'>
-                  <Typography variant='body2'>{row.email}</Typography>
-                </td>
-                <td className='!plb-1'>
-                  <div className='flex items-center gap-2'>
-                    <i className={classnames(row.roleIcon, row.iconClass, 'text-[22px]')} />
-                    <Typography color='text.primary' variant='body2'>{row.role}</Typography>
-                  </div>
-                </td>
-                <td className='!pb-1'>
-                  <Chip
-                    className='capitalize'
-                    variant='tonal'
-                    color={statusInfo.color === 'default' ? 'default' : statusInfo.color}
-                    label={statusInfo.label}
-                    size='small'
-                    icon={<i className={statusInfo.icon} />}
-                  />
-                </td>
-                <td className='!plb-1'>
-                  <Typography variant='body2' color='text.secondary'>{row.lastActive}</Typography>
-                </td>
-                <td className='!pb-1'>
-                  <div className='flex gap-1'>
-                    <Tooltip title='查看详情'>
-                      <IconButton size='small' color='info' onClick={() => onViewDetail(row)}>
-                        <i className='ri-eye-line' />
+                      <i className='ri-eye-line' />
+                    </IconButton>
+                  </Tooltip>
+                  
+                  {!row.processed && (
+                    <Tooltip title='标记已处理'>
+                      <IconButton
+                        size='small'
+                        color='success'
+                        onClick={() => onMarkProcessed(row.id)}
+                      >
+                        <i className='ri-check-double-line' />
                       </IconButton>
                     </Tooltip>
-                    <OptionMenu
-                      iconButtonProps={{ size: 'small' }}
-                      options={[
-                        { text: '编辑用户', icon: 'ri-edit-line text-primary', menuItemProps: { className: 'gap-2' } },
-                        { divider: true },
-                        {
-                          text: row.status === 'active' ? '暂停账户' : '激活账户',
-                          icon: row.status === 'active' ? 'ri-pause-circle-line text-warning' : 'ri-play-circle-line text-success',
-                          menuItemProps: {
-                            className: 'gap-2',
-                            onClick: () => onStatusChange(row.id, row.status === 'active' ? 'inactive' : 'active')
-                          }
-                        },
-                        {
-                          text: row.status === 'archived' ? '取消归档' : '归档用户',
-                          icon: row.status === 'archived' ? 'ri-inbox-unarchive-line text-info' : 'ri-archive-line text-secondary',
-                          menuItemProps: {
-                            className: 'gap-2',
-                            onClick: () => row.status === 'archived' ? onStatusChange(row.id, 'active') : onArchive(row.id)
-                          }
-                        },
-                        { divider: true },
-                        {
-                          text: '删除用户',
-                          icon: 'ri-delete-bin-line text-error',
-                          menuItemProps: {
-                            className: 'gap-2',
-                            onClick: () => onDelete(row)
-                          }
-                        }
-                      ]}
-                    />
-                  </div>
-                </td>
-              </tr>
-            )
-          })}
+                  )}
+                  
+                  <Tooltip title='切换状态'>
+                    <IconButton
+                      size='small'
+                      color='primary'
+                      onClick={() => {
+                        const nextStatus = row.status === 'active' ? 'pending' :
+                                           row.status === 'pending' ? 'inactive' : 'active'
+                        onStatusChange(row.id, nextStatus)
+                      }}
+                    >
+                      <i className='ri-refresh-line' />
+                    </IconButton>
+                  </Tooltip>
+                  
+                  {!row.archived && (
+                    <Tooltip title='归档'>
+                      <IconButton
+                        size='small'
+                        color='secondary'
+                        onClick={() => onArchive(row.id)}
+                      >
+                        <i className='ri-archive-line' />
+                      </IconButton>
+                    </Tooltip>
+                  )}
+                  
+                  <Tooltip title='删除'>
+                    <IconButton
+                      size='small'
+                      color='error'
+                      onClick={() => onDelete(row.id)}
+                    >
+                      <i className='ri-delete-bin-line' />
+                    </IconButton>
+                  </Tooltip>
+                </div>
+              </td>
+            </tr>
+          ))}
         </tbody>
       </table>
     </div>
   )
 }
 
-// Filter Bar Component
-const FilterBar = ({ searchTerm, onSearchChange, filters, onFilterChange, onClearFilters, onRefresh }) => {
-  return (
-    <CardContent className='bg-actionHover/50'>
-      <Box className='flex flex-wrap gap-4 items-center'>
-        <TextField
-          placeholder='搜索用户名、邮箱、姓名...'
-          value={searchTerm}
-          onChange={(e) => onSearchChange(e.target.value)}
-          size='small'
-          sx={{ minWidth: 280 }}
-          InputProps={{
-            startAdornment: (
-              <InputAdornment position='start'>
-                <i className='ri-search-line text-textSecondary' />
-              </InputAdornment>
-            )
-          }}
-        />
-
-        <FormControl size='small' sx={{ minWidth: 140 }}>
-          <InputLabel>角色</InputLabel>
-          <Select
-            value={filters.role}
-            label='角色'
-            onChange={(e) => onFilterChange('role', e.target.value)}
-          >
-            {ROLES.map((role) => (
-              <MenuItem key={role} value={role}>{role === 'All Roles' ? '全部角色' : role}</MenuItem>
-            ))}
-          </Select>
-        </FormControl>
-
-        <FormControl size='small' sx={{ minWidth: 140 }}>
-          <InputLabel>状态</InputLabel>
-          <Select
-            value={filters.status}
-            label='状态'
-            onChange={(e) => onFilterChange('status', e.target.value)}
-          >
-            {STATUS_FILTERS.map((status) => {
-              const statusInfo = USER_STATUS[status]
-              return (
-                <MenuItem key={status} value={status}>
-                  {status === 'All Status' ? '全部状态' : (
-                    <Box className='flex items-center gap-2'>
-                      <i className={statusInfo?.icon} />
-                      {statusInfo?.label}
-                    </Box>
-                  )}
-                </MenuItem>
-              )
-            })}
-          </Select>
-        </FormControl>
-
-        <Box className='flex-1' />
-
-        <Button
-          variant='outlined'
-          size='small'
-          onClick={onClearFilters}
-          startIcon={<i className='ri-filter-off-line' />}
-        >
-          清除筛选
-        </Button>
-
-        <Button
-          variant='outlined'
-          size='small'
-          onClick={onRefresh}
-          startIcon={<i className='ri-refresh-line' />}
-        >
-          刷新
-        </Button>
-      </Box>
-    </CardContent>
-  )
-}
-
-// Stats Bar Component
-const StatsBar = ({ stats, onTabChange, activeTab }) => {
-  return (
-    <CardContent className='pb-0'>
-      <Box className='flex flex-wrap gap-4 items-center'>
-        <Typography variant='subtitle2' className='font-medium'>用户统计:</Typography>
-        <Tabs value={activeTab} onChange={(e, v) => onTabChange(v)} variant='scrollable' scrollButtons='auto'>
-          <Tab
-            label={
-              <Box className='flex items-center gap-2'>
-                <i className='ri-user-line' />
-                全部
-                <Chip label={stats.total} size='small' variant='outlined' />
-              </Box>
-            }
-            value='all'
-          />
-          <Tab
-            label={
-              <Box className='flex items-center gap-2'>
-                <i className='ri-checkbox-circle-line text-success' />
-                活跃
-                <Chip label={stats.active} size='small' variant='outlined' color='success' />
-              </Box>
-            }
-            value='active'
-          />
-          <Tab
-            label={
-              <Box className='flex items-center gap-2'>
-                <i className='ri-time-line text-warning' />
-                待处理
-                <Chip label={stats.pending} size='small' variant='outlined' color='warning' />
-              </Box>
-            }
-            value='pending'
-          />
-          <Tab
-            label={
-              <Box className='flex items-center gap-2'>
-                <i className='ri-pause-circle-line text-textSecondary' />
-                已暂停
-                <Chip label={stats.inactive} size='small' variant='outlined' />
-              </Box>
-            }
-            value='inactive'
-          />
-          <Tab
-            label={
-              <Box className='flex items-center gap-2'>
-                <i className='ri-archive-line text-textSecondary' />
-                已归档
-                <Chip label={stats.archived} size='small' variant='outlined' />
-              </Box>
-            }
-            value='archived'
-          />
-        </Tabs>
-      </Box>
-    </CardContent>
-  )
-}
-
 // Main Component
 const Table = () => {
+  // 基础状态
   const [status, setStatus] = useState(STATUS.SUCCESS)
-  const [data, setData] = useState(rowsData)
-  const [filteredData, setFilteredData] = useState(rowsData)
+  const [data, setData] = useState(initialRowsData)
   const [errorType, setErrorType] = useState('network')
-  const [searchTerm, setSearchTerm] = useState('')
-  const [filters, setFilters] = useState({
-    role: 'All Roles',
-    status: 'All Status'
-  })
-  const [activeTab, setActiveTab] = useState('all')
-  const [selectedUser, setSelectedUser] = useState(null)
-  const [detailDrawerOpen, setDetailDrawerOpen] = useState(false)
+  
+  // 筛选状态
+  const [searchText, setSearchText] = useState('')
+  const [statusFilter, setStatusFilter] = useState('all')
+  const [roleFilter, setRoleFilter] = useState('all')
+  const [departmentFilter, setDepartmentFilter] = useState('all')
+  
+  // 详情抽屉状态
+  const [detailOpen, setDetailOpen] = useState(false)
+  const [selectedItem, setSelectedItem] = useState(null)
+  
+  // 确认对话框状态
   const [confirmDialog, setConfirmDialog] = useState({
     open: false,
     title: '',
     message: '',
-    onConfirm: null,
-    confirmColor: 'primary'
+    confirmText: '',
+    confirmColor: 'primary',
+    onConfirm: null
   })
+  
+  // 提示框状态
   const [snackbar, setSnackbar] = useState({
     open: false,
     message: '',
     severity: 'success'
   })
 
+  // 显示提示框
   const showSnackbar = useCallback((message, severity = 'success') => {
     setSnackbar({ open: true, message, severity })
   }, [])
@@ -895,279 +997,374 @@ const Table = () => {
     setSnackbar(prev => ({ ...prev, open: false }))
   }, [])
 
-  const stats = {
-    total: data.length,
-    active: data.filter(d => d.status === 'active').length,
-    pending: data.filter(d => d.status === 'pending').length,
-    inactive: data.filter(d => d.status === 'inactive').length,
-    archived: data.filter(d => d.status === 'archived').length
-  }
+  // 计算筛选后的数据
+  const filteredData = useMemo(() => {
+    return data.filter(item => {
+      // 搜索文本匹配
+      if (searchText) {
+        const searchLower = searchText.toLowerCase()
+        const matchesSearch = 
+          item.name.toLowerCase().includes(searchLower) ||
+          item.email.toLowerCase().includes(searchLower) ||
+          item.username.toLowerCase().includes(searchLower) ||
+          item.department.toLowerCase().includes(searchLower)
+        if (!matchesSearch) return false
+      }
+      
+      // 状态筛选
+      if (statusFilter !== 'all' && item.status !== statusFilter) return false
+      
+      // 角色筛选
+      if (roleFilter !== 'all' && item.role !== roleFilter) return false
+      
+      // 部门筛选
+      if (departmentFilter !== 'all' && item.department !== departmentFilter) return false
+      
+      return true
+    })
+  }, [data, searchText, statusFilter, roleFilter, departmentFilter])
 
-  const applyFilters = useCallback((currentData, currentSearch, currentFilters, currentTab) => {
-    let result = [...currentData]
+  // 计算活跃筛选数量
+  const activeFilterCount = useMemo(() => {
+    let count = 0
+    if (searchText) count++
+    if (statusFilter !== 'all') count++
+    if (roleFilter !== 'all') count++
+    if (departmentFilter !== 'all') count++
+    return count
+  }, [searchText, statusFilter, roleFilter, departmentFilter])
 
-    if (currentSearch) {
-      const searchLower = currentSearch.toLowerCase()
-      result = result.filter(item =>
-        item.name.toLowerCase().includes(searchLower) ||
-        item.username.toLowerCase().includes(searchLower) ||
-        item.email.toLowerCase().includes(searchLower)
-      )
-    }
+  // 获取当前筛选条件描述
+  const currentFilters = useMemo(() => {
+    const filters = []
+    if (searchText) filters.push(`搜索: "${searchText}"`)
+    if (statusFilter !== 'all') filters.push(`状态: ${STATUS_CONFIG[statusFilter]?.label || statusFilter}`)
+    if (roleFilter !== 'all') filters.push(`角色: ${ROLE_CONFIG[roleFilter]?.label || roleFilter}`)
+    if (departmentFilter !== 'all') filters.push(`部门: ${departmentFilter}`)
+    return filters
+  }, [searchText, statusFilter, roleFilter, departmentFilter])
 
-    if (currentFilters.role !== 'All Roles') {
-      result = result.filter(item => item.role === currentFilters.role)
-    }
+  // 清除所有筛选
+  const handleClearFilters = useCallback(() => {
+    setSearchText('')
+    setStatusFilter('all')
+    setRoleFilter('all')
+    setDepartmentFilter('all')
+    showSnackbar('已清除所有筛选条件', 'info')
+  }, [showSnackbar])
 
-    if (currentFilters.status !== 'All Status') {
-      result = result.filter(item => item.status === currentFilters.status)
-    }
-
-    if (currentTab !== 'all') {
-      result = result.filter(item => item.status === currentTab)
-    }
-
-    return result
-  }, [])
-
-  useEffect(() => {
-    const result = applyFilters(data, searchTerm, filters, activeTab)
-    setFilteredData(result)
-  }, [data, searchTerm, filters, activeTab, applyFilters])
-
+  // 模拟加载数据
   const fetchData = useCallback(() => {
     setStatus(STATUS.LOADING)
-
+    
     setTimeout(() => {
-      setData(rowsData)
+      setData(initialRowsData)
       setStatus(STATUS.SUCCESS)
       showSnackbar('数据加载成功！', 'success')
     }, 1500)
   }, [showSnackbar])
 
-  const handleSearchChange = useCallback((value) => {
-    setSearchTerm(value)
+  // 查看详情
+  const handleViewDetail = useCallback((item) => {
+    setSelectedItem(item)
+    setDetailOpen(true)
   }, [])
 
-  const handleFilterChange = useCallback((key, value) => {
-    setFilters(prev => ({ ...prev, [key]: value }))
+  // 关闭详情
+  const handleCloseDetail = useCallback(() => {
+    setDetailOpen(false)
+    // 延迟清除选中项，让抽屉有时间关闭动画
+    setTimeout(() => {
+      setSelectedItem(null)
+    }, 300)
   }, [])
 
-  const handleClearFilters = useCallback(() => {
-    setSearchTerm('')
-    setFilters({ role: 'All Roles', status: 'All Status' })
-    setActiveTab('all')
-    showSnackbar('已清除所有筛选条件', 'info')
-  }, [showSnackbar])
-
-  const handleTabChange = useCallback((_, newValue) => {
-    setActiveTab(newValue)
-  }, [])
-
-  const handleViewDetail = useCallback((user) => {
-    setSelectedUser(user)
-    setDetailDrawerOpen(true)
-  }, [])
-
-  const handleCloseDetailDrawer = useCallback(() => {
-    setDetailDrawerOpen(false)
-    setTimeout(() => setSelectedUser(null), 300)
-  }, [])
-
-  const handleStatusChange = useCallback((userId, newStatus) => {
-    const user = data.find(d => d.id === userId)
-    if (!user) return
-
-    const statusInfo = USER_STATUS[newStatus]
-    const message = newStatus === 'active'
-      ? `已激活用户：${user.name}`
-      : newStatus === 'inactive'
-        ? `已暂停用户：${user.name}`
-        : `已将用户 ${user.name} 状态更新为 ${statusInfo?.label || newStatus}`
-
+  // 切换状态
+  const handleStatusChange = useCallback((id, newStatus) => {
+    const item = data.find(d => d.id === id)
+    if (!item) return
+    
     setConfirmDialog({
       open: true,
-      title: newStatus === 'active' ? '确认激活' : '确认暂停',
-      message: newStatus === 'active'
-        ? `确定要激活用户 "${user.name}" 吗？`
-        : `确定要暂停用户 "${user.name}" 吗？暂停后该用户将无法正常登录。`,
-      confirmColor: newStatus === 'active' ? 'success' : 'warning',
+      title: '确认更改状态',
+      message: `确定要将用户 "${item.name}" 的状态从 "${STATUS_CONFIG[item.status].label}" 更改为 "${STATUS_CONFIG[newStatus].label}" 吗？`,
+      confirmText: '确认更改',
+      confirmColor: 'primary',
       onConfirm: () => {
-        setData(prev => prev.map(item =>
-          item.id === userId ? { ...item, status: newStatus } : item
+        setData(prev => prev.map(d => 
+          d.id === id ? { ...d, status: newStatus } : d
         ))
-        showSnackbar(message, 'success')
+        showSnackbar(`已将 "${item.name}" 的状态更改为 "${STATUS_CONFIG[newStatus].label}"`, 'success')
         setConfirmDialog(prev => ({ ...prev, open: false }))
-        if (selectedUser?.id === userId) {
-          setSelectedUser(prev => prev ? { ...prev, status: newStatus } : null)
+        
+        // 更新选中项（如果正在查看详情）
+        if (selectedItem && selectedItem.id === id) {
+          setSelectedItem(prev => prev ? { ...prev, status: newStatus } : null)
         }
       }
     })
-  }, [data, selectedUser, showSnackbar])
+  }, [data, selectedItem, showSnackbar])
 
-  const handleArchive = useCallback((userId) => {
-    const user = data.find(d => d.id === userId)
-    if (!user) return
+  // 标记已处理
+  const handleMarkProcessed = useCallback((id) => {
+    const item = data.find(d => d.id === id)
+    if (!item) return
+    
+    setData(prev => prev.map(d => 
+      d.id === id ? { ...d, processed: true } : d
+    ))
+    showSnackbar(`已将 "${item.name}" 标记为已处理`, 'success')
+    
+    // 更新选中项
+    if (selectedItem && selectedItem.id === id) {
+      setSelectedItem(prev => prev ? { ...prev, processed: true } : null)
+    }
+  }, [data, selectedItem, showSnackbar])
 
+  // 归档
+  const handleArchive = useCallback((id) => {
+    const item = data.find(d => d.id === id)
+    if (!item) return
+    
     setConfirmDialog({
       open: true,
       title: '确认归档',
-      message: `确定要归档用户 "${user.name}" 吗？归档后该用户将移至归档列表，仍可随时恢复。`,
-      confirmColor: 'secondary',
+      message: `确定要归档用户 "${item.name}" 吗？归档后该用户数据将被标记为已归档，但不会被删除。`,
+      confirmText: '确认归档',
+      confirmColor: 'info',
       onConfirm: () => {
-        setData(prev => prev.map(item =>
-          item.id === userId ? { ...item, status: 'archived' } : item
+        setData(prev => prev.map(d => 
+          d.id === id ? { ...d, archived: true } : d
         ))
-        showSnackbar(`已归档用户：${user.name}`, 'success')
+        showSnackbar(`已归档 "${item.name}"`, 'success')
         setConfirmDialog(prev => ({ ...prev, open: false }))
-        if (selectedUser?.id === userId) {
-          setSelectedUser(prev => prev ? { ...prev, status: 'archived' } : null)
+        
+        // 更新选中项
+        if (selectedItem && selectedItem.id === id) {
+          setSelectedItem(prev => prev ? { ...prev, archived: true } : null)
         }
       }
     })
-  }, [data, selectedUser, showSnackbar])
+  }, [data, selectedItem, showSnackbar])
 
-  const handleDelete = useCallback((user) => {
+  // 删除
+  const handleDelete = useCallback((id) => {
+    const item = data.find(d => d.id === id)
+    if (!item) return
+    
     setConfirmDialog({
       open: true,
       title: '确认删除',
-      message: `确定要删除用户 "${user.name}" 吗？此操作不可撤销。`,
+      message: `确定要删除用户 "${item.name}" 吗？此操作不可撤销，删除后数据将永久丢失。`,
+      confirmText: '确认删除',
       confirmColor: 'error',
       onConfirm: () => {
         setStatus(STATUS.LOADING)
+        
         setTimeout(() => {
-          const newData = data.filter(item => item.id !== user.id)
+          const newData = data.filter(d => d.id !== id)
           setData(newData)
-
+          
           if (newData.length === 0) {
             setStatus(STATUS.EMPTY)
-            showSnackbar(`已删除用户：${user.name}，当前无数据`, 'success')
+          } else if (filteredData.length === 0 && activeFilterCount > 0) {
+            setStatus(STATUS.FILTER_EMPTY)
           } else {
             setStatus(STATUS.SUCCESS)
-            showSnackbar(`已成功删除用户：${user.name}`, 'success')
           }
+          
+          showSnackbar(`已成功删除用户：${item.name}`, 'success')
           setConfirmDialog(prev => ({ ...prev, open: false }))
-          if (selectedUser?.id === user.id) {
-            handleCloseDetailDrawer()
+          
+          // 如果正在查看该用户的详情，关闭详情
+          if (selectedItem && selectedItem.id === id) {
+            handleCloseDetail()
           }
         }, 600)
       }
     })
-  }, [data, selectedUser, showSnackbar, handleCloseDetailDrawer])
+  }, [data, filteredData, activeFilterCount, selectedItem, handleCloseDetail, showSnackbar])
 
-  const handleRetry = useCallback(() => {
-    fetchData()
-  }, [fetchData])
-
+  // 渲染内容
   const renderContent = () => {
-    switch (status) {
-      case STATUS.LOADING:
-        return <TableSkeleton />
-      case STATUS.SUCCESS:
-        if (filteredData.length === 0) {
-          return (
-            <EmptyState
-              searchTerm={searchTerm}
-              filters={filters}
-              onClearFilters={handleClearFilters}
-              onRefresh={fetchData}
-            />
-          )
-        }
-        return (
-          <SuccessState
-            data={filteredData}
-            onDelete={handleDelete}
-            onStatusChange={handleStatusChange}
-            onViewDetail={handleViewDetail}
-            onArchive={handleArchive}
-          />
-        )
-      case STATUS.EMPTY:
-        return (
-          <EmptyState
-            searchTerm={searchTerm}
-            filters={filters}
-            onClearFilters={handleClearFilters}
-            onRefresh={fetchData}
-          />
-        )
-      case STATUS.ERROR:
-        return <ErrorState error={errorType} onRetry={handleRetry} />
-      default:
-        return null
+    // 检查筛选后的数据状态
+    if (status === STATUS.LOADING) {
+      return <TableSkeleton />
     }
+    
+    if (status === STATUS.ERROR) {
+      return <ErrorState error={errorType} onRetry={fetchData} />
+    }
+    
+    if (status === STATUS.EMPTY) {
+      return <EmptyState 
+        onRefresh={fetchData} 
+        title='暂无数据'
+        message='当前没有任何用户数据。您可以添加新用户或刷新页面重新加载数据。'
+        showAddButton
+      />
+    }
+    
+    if (activeFilterCount > 0 && filteredData.length === 0) {
+      return <FilterEmptyState 
+        onClearFilters={handleClearFilters}
+        filters={currentFilters}
+      />
+    }
+    
+    return (
+      <SuccessState
+        data={filteredData}
+        onViewDetail={handleViewDetail}
+        onStatusChange={handleStatusChange}
+        onMarkProcessed={handleMarkProcessed}
+        onArchive={handleArchive}
+        onDelete={handleDelete}
+        selectedId={selectedItem?.id}
+      />
+    )
   }
+
+  // 统计信息
+  const stats = useMemo(() => ({
+    total: data.length,
+    active: data.filter(d => d.status === 'active').length,
+    pending: data.filter(d => d.status === 'pending').length,
+    inactive: data.filter(d => d.status === 'inactive').length,
+    processed: data.filter(d => d.processed).length,
+    archived: data.filter(d => d.archived).length,
+    filtered: filteredData.length
+  }), [data, filteredData])
 
   return (
     <>
+      {/* 统计卡片 */}
+      <Grid container spacing={3} className='mb-6'>
+        <Grid item xs={6} sm={3}>
+          <Card>
+            <CardContent className='flex items-center justify-between'>
+              <div>
+                <Typography variant='body2' color='text.secondary'>总用户数</Typography>
+                <Typography variant='h5' className='font-bold'>{stats.total}</Typography>
+              </div>
+              <Box className='p-3 bg-primaryLight rounded-lg'>
+                <i className='ri-user-3-line text-2xl text-primary' />
+              </Box>
+            </CardContent>
+          </Card>
+        </Grid>
+        <Grid item xs={6} sm={3}>
+          <Card>
+            <CardContent className='flex items-center justify-between'>
+              <div>
+                <Typography variant='body2' color='text.secondary'>活跃用户</Typography>
+                <Typography variant='h5' className='font-bold text-success'>{stats.active}</Typography>
+              </div>
+              <Box className='p-3 bg-successLight rounded-lg'>
+                <i className='ri-checkbox-circle-line text-2xl text-success' />
+              </Box>
+            </CardContent>
+          </Card>
+        </Grid>
+        <Grid item xs={6} sm={3}>
+          <Card>
+            <CardContent className='flex items-center justify-between'>
+              <div>
+                <Typography variant='body2' color='text.secondary'>待处理</Typography>
+                <Typography variant='h5' className='font-bold text-warning'>{stats.pending}</Typography>
+              </div>
+              <Box className='p-3 bg-warningLight rounded-lg'>
+                <i className='ri-time-line text-2xl text-warning' />
+              </Box>
+            </CardContent>
+          </Card>
+        </Grid>
+        <Grid item xs={6} sm={3}>
+          <Card>
+            <CardContent className='flex items-center justify-between'>
+              <div>
+                <Typography variant='body2' color='text.secondary'>已处理</Typography>
+                <Typography variant='h5' className='font-bold text-info'>{stats.processed}</Typography>
+              </div>
+              <Box className='p-3 bg-infoLight rounded-lg'>
+                <i className='ri-check-double-line text-2xl text-info' />
+              </Box>
+            </CardContent>
+          </Card>
+        </Grid>
+      </Grid>
+
+      {/* 主表格卡片 */}
       <Card>
         <CardHeader
           title={
             <Box className='flex items-center gap-2'>
-              <i className='ri-group-line text-primary text-2xl' />
-              <Typography variant='h5'>用户管理</Typography>
+              <Typography variant='h6' className='font-medium'>
+                用户管理
+              </Typography>
+              {activeFilterCount > 0 && (
+                <Chip 
+                  label={`筛选结果: ${stats.filtered} 条`} 
+                  size='small' 
+                  color='primary' 
+                  variant='outlined'
+                />
+              )}
             </Box>
           }
           subheader={
             <Typography variant='body2' color='text.secondary'>
-              管理系统中的所有用户账户，支持搜索、筛选和批量操作
+              管理系统用户，支持筛选、搜索、状态切换和归档操作
             </Typography>
           }
-          action={
-            <Button variant='contained' startIcon={<i className='ri-user-add-line' />}>
-              添加用户
-            </Button>
-          }
         />
+        
         <Divider />
+        
+        {/* 筛选栏 */}
         <FilterBar
-          searchTerm={searchTerm}
-          onSearchChange={handleSearchChange}
-          filters={filters}
-          onFilterChange={handleFilterChange}
+          searchText={searchText}
+          onSearchChange={setSearchText}
+          statusFilter={statusFilter}
+          onStatusFilterChange={setStatusFilter}
+          roleFilter={roleFilter}
+          onRoleFilterChange={setRoleFilter}
+          departmentFilter={departmentFilter}
+          onDepartmentFilterChange={setDepartmentFilter}
           onClearFilters={handleClearFilters}
-          onRefresh={fetchData}
+          hasActiveFilters={activeFilterCount > 0}
+          filterCount={activeFilterCount}
         />
+        
         <Divider />
-        <StatsBar
-          stats={stats}
-          onTabChange={handleTabChange}
-          activeTab={activeTab}
-        />
-        {status === STATUS.SUCCESS && (
-          <>
-            <Divider />
-            <CardContent className='py-2'>
-              <Typography variant='caption' color='text.secondary'>
-                共 {filteredData.length} 条记录
-                {(searchTerm || filters.role !== 'All Roles' || filters.status !== 'All Status' || activeTab !== 'all') &&
-                  ` (已筛选，原数据 ${data.length} 条)`
-                }
-              </Typography>
-            </CardContent>
-          </>
-        )}
+        
+        {/* 数据内容 */}
         {renderContent()}
       </Card>
-
-      <UserDetailDrawer
-        user={selectedUser}
-        open={detailDrawerOpen}
-        onClose={handleCloseDetailDrawer}
+      
+      {/* 详情抽屉 */}
+      <DetailDrawer
+        open={detailOpen}
+        onClose={handleCloseDetail}
+        data={selectedItem}
         onStatusChange={handleStatusChange}
+        onMarkProcessed={handleMarkProcessed}
         onArchive={handleArchive}
+        onDelete={handleDelete}
       />
-
+      
+      {/* 确认对话框 */}
       <ConfirmDialog
         open={confirmDialog.open}
         title={confirmDialog.title}
         message={confirmDialog.message}
+        confirmText={confirmDialog.confirmText}
         confirmColor={confirmDialog.confirmColor}
         onConfirm={confirmDialog.onConfirm}
         onCancel={() => setConfirmDialog(prev => ({ ...prev, open: false }))}
       />
-
+      
+      {/* 提示框 */}
       <Snackbar
         open={snackbar.open}
         autoHideDuration={3000}
@@ -1181,7 +1378,12 @@ const Table = () => {
           sx={{ width: '100%' }}
         >
           <Box className='flex items-center gap-2'>
-            <i className={`ri-${snackbar.severity === 'success' ? 'check' : snackbar.severity === 'error' ? 'close' : 'information'}-circle-line`} />
+            <i className={`ri-${
+              snackbar.severity === 'success' ? 'check' : 
+              snackbar.severity === 'error' ? 'close' : 
+              snackbar.severity === 'warning' ? 'alert' : 
+              'information'
+            }-circle-line`} />
             {snackbar.message}
           </Box>
         </Alert>
